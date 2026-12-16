@@ -1,3 +1,4 @@
+
 package com.example.backend.controller;
 
 import com.example.backend.dto.ApartmentRequest;
@@ -6,7 +7,10 @@ import com.example.backend.entity.Floor;
 import com.example.backend.repository.ApartmentRepository;
 import com.example.backend.repository.FloorRepository;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -26,15 +30,16 @@ public class ApartmentController {
 
     // CREATE
     @PostMapping
-    public Apartment create(@RequestBody ApartmentRequest request) {
+    public Apartment create(@Valid @RequestBody ApartmentRequest request) {
 
         Floor floor = floorRepository.findById(request.getFloorId())
-                .orElseThrow(() -> new RuntimeException("Floor not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Floor not found"));
 
         Apartment apartment = new Apartment();
-        apartment.setName(request.getName());
+        apartment.setName(request.getName().trim());
         apartment.setArea(request.getArea());
-        apartment.setStatus(request.getStatus());
+        apartment.setStatus(request.getStatus().trim());
         apartment.setFloor(floor);
 
         return apartmentRepository.save(apartment);
@@ -65,17 +70,19 @@ public class ApartmentController {
     // UPDATE
     @PutMapping("/{id}")
     public Apartment update(@PathVariable Long id,
-                            @RequestBody ApartmentRequest request) {
+                            @Valid @RequestBody ApartmentRequest request) {
 
         Apartment apartment = apartmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Apartment not found"));
 
         Floor floor = floorRepository.findById(request.getFloorId())
-                .orElseThrow(() -> new RuntimeException("Floor not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Floor not found"));
 
-        apartment.setName(request.getName());
+        apartment.setName(request.getName().trim());
         apartment.setArea(request.getArea());
-        apartment.setStatus(request.getStatus());
+        apartment.setStatus(request.getStatus().trim());
         apartment.setFloor(floor);
 
         return apartmentRepository.save(apartment);
@@ -84,7 +91,13 @@ public class ApartmentController {
     // DELETE
     @DeleteMapping("/{id}")
     public String delete(@PathVariable Long id) {
-        apartmentRepository.deleteById(id);
+
+        Apartment apartment = apartmentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Apartment not found"));
+
+        apartmentRepository.delete(apartment);
+
         return "Deleted " + id;
     }
 }
