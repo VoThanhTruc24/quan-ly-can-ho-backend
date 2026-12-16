@@ -14,7 +14,33 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const data = pm.response.json();\r\n\r\nif (data.token) {\r\n    pm.environment.set(\"admin_token\", data.token);\r\n    console.log(\"Admin token saved!\");\r\n}"
+              "",
+              "pm.test(\"AUTH01 - Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const data = pm.response.json();",
+              "",
+              "pm.test(\"Login successful\", function () {",
+              "    pm.expect(data.success).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"JWT token exists\", function () {",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Username is admin\", function () {",
+              "    pm.expect(data.username).to.eql(\"admin\");",
+              "});",
+              "",
+              "pm.test(\"Role is ADMIN\", function () {",
+              "    pm.expect(data.role).to.eql(\"ADMIN\");",
+              "});",
+              "",
+              "if (data.token) {",
+              "    pm.environment.set(\"admin_token\", data.token);",
+              "}",
+              ""
             ]
           }
         }
@@ -47,6 +73,20 @@
     },
     {
       "name": "TC01 – Kiểm tra truy cập Customer không đăng nhập",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC01 - Unauthorized access\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -65,6 +105,20 @@
     },
     {
       "name": "TC03 - Admin access dashboard",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC03 - Admin accesses dashboard\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
@@ -99,7 +153,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const data = pm.response.json();\r\n\r\nif (data.token) {\r\n    pm.environment.set(\"owner_a_token\", data.token);\r\n}"
+              "",
+              "const data = pm.response.json();",
+              "",
+              "pm.test(\"Owner A login successful\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(data.success).to.eql(true);",
+              "    pm.expect(data.role).to.eql(\"OWNER\");",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "if (data.token) {",
+              "    pm.environment.set(\"ownerA_token\", data.token);",
+              "}",
+              ""
             ]
           }
         }
@@ -138,7 +205,30 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "const data = pm.response.json();\r\n\r\nif (data.token) {\r\n    pm.environment.set(\"owner_b_token\", data.token);\r\n}"
+              "",
+              "pm.test(\"AUTH03 - Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const data = pm.response.json();",
+              "",
+              "pm.test(\"Owner B login successful\", function () {",
+              "    pm.expect(data.success).to.eql(true);",
+              "    pm.expect(data.role).to.eql(\"OWNER\");",
+              "});",
+              "",
+              "pm.test(\"Owner B token exists\", function () {",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Username is Owner B\", function () {",
+              "    pm.expect(data.username).to.eql(\"ownerB\");",
+              "});",
+              "",
+              "if (data.token) {",
+              "    pm.environment.set(\"ownerB_token\", data.token);",
+              "}",
+              ""
             ]
           }
         }
@@ -171,6 +261,21 @@
     },
     {
       "name": "TC04 – Kiểm tra Owner truy cập API Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"TC04 - Owner cannot access Admin API\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
@@ -200,13 +305,34 @@
     },
     {
       "name": "TC05 – Lấy căn hộ Owner A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"TC05 - Owner A retrieves apartments\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    pm.test(\"Response is valid JSON\", function () {",
+              "        pm.expect(() => pm.response.json()).to.not.throw();",
+              "    });",
+              "}",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
           "bearer": [
             {
               "key": "token",
-              "value": "{{owner_a_token}}",
+              "value": "{{ownerA_token}}",
               "type": "string"
             }
           ]
@@ -230,13 +356,32 @@
     },
     {
       "name": "TC06 – Lấy căn hộ Owner B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"TC06 - Owner B retrieves apartments\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is valid JSON\", function () {",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
           "bearer": [
             {
               "key": "token",
-              "value": "{{owner_b_token}}",
+              "value": "{{ownerB_token}}",
               "type": "string"
             }
           ]
@@ -260,13 +405,28 @@
     },
     {
       "name": "TC07 – Kiểm tra Owner A truy cập căn hộ Owner B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"TC07 - Owner A cannot update Owner B apartment\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
           "bearer": [
             {
               "key": "token",
-              "value": "{{owner_a_token}}",
+              "value": "{{ownerA_token}}",
               "type": "string"
             }
           ]
@@ -298,13 +458,32 @@
     },
     {
       "name": "TC08 – Kiểm tra xóa căn hộ trái quyền",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"TC08 - Owner A cannot delete apartment\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "",
+              "pm.test(\"Request is forbidden\", function () {",
+              "    pm.expect(pm.response.code).to.eql(403);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
           "bearer": [
             {
               "key": "token",
-              "value": "{{owner_a_token}}",
+              "value": "{{ownerA_token}}",
               "type": "string"
             }
           ]
@@ -386,6 +565,24 @@
     },
     {
       "name": "TC11 – Kiểm tra Owner Profile không lộ password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Owner profile does not expose password\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data).to.not.have.property(\"password\");",
+              "    pm.expect(data).to.not.have.property(\"passwordHash\");",
+              "    pm.expect(data).to.have.property(\"username\");",
+              "    pm.expect(data).to.have.property(\"role\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
@@ -415,6 +612,22 @@
     },
     {
       "name": "TC12 – Customer Mass Assignment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Customer ID cannot be overwritten\", function () {",
+              "    pm.response.to.have.status(200);",
+              "",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(16);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
@@ -548,6 +761,19 @@
     },
     {
       "name": "TC16 – Kiểm tra hệ thống từ chối trạng thái hợp đồng không hợp lệ",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid contract status is rejected\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "auth": {
           "type": "bearer",
@@ -583,6 +809,799 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "TC17 – SQL Injection Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"SQL Injection login attempt is rejected\", function () {",
+              "    pm.response.to.have.status(401);",
+              "",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.success).to.eql(false);",
+              "    pm.expect(data.token).to.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"admin'\",\r\n    \"password\": \"123456\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC18 – Kiểm tra dữ liệu đăng nhập không hợp lệ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"\",\r\n    \"password\": \"\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC19 – Tạo căn hộ với tên rỗng",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC20 – Diện tích âm",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Apartment Test\",\r\n    \"area\": -10,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC21 - Thiếu floorId",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Apartment Test\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": null\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC22 – Kiểm tra floorId không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Apartment Test\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 999999\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC23 – Cập nhật căn hộ không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Apartment Updated\",\r\n    \"area\": 70,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC24 – Xóa căn hộ không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_07jt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC25 – OWNER truy cập API dành riêng cho ADMIN",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0agn}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC26 – Không có token truy cập API ADMIN",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC27 – OWNER không được tạo căn hộ",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0cmx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Security Test Apartment\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC28 – OWNER không được cập nhật căn hộ",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0cmx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Updated Security Test\",\r\n    \"area\": 70,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC29 – OWNER không được xóa căn hộ",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0cmx}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC30 – ADMIN tạo căn hộ thành công",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Admin Security Test\",\r\n    \"area\": 65,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC31 – ADMIN cập nhật căn hộ thành công",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Admin Security Test Updated\",\r\n    \"area\": 70,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/73",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "73"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC32 – ADMIN xóa căn hộ thành công",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/73",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "73"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC33 – Kiểm tra căn hộ đã bị xóa",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC34 – ADMIN xóa căn hộ không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC35 – ADMIN cập nhật căn hộ không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Apartment Not Found\",\r\n    \"area\": 70,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC36 – ADMIN tạo căn hộ với Floor ID không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Test Invalid Floor\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 999999\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC37 – ADMIN cập nhật căn hộ với Floor ID không tồn tại",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0r8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Test Invalid Floor Update\",\r\n    \"area\": 60,\r\n    \"status\": \"AVAILABLE\",\r\n    \"floorId\": 999999\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/apartments",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "apartments"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_07jt",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0k4u",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0agn",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0cmx",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0r8j",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_12eg",
+      "secret": true
     }
   ]
 }
